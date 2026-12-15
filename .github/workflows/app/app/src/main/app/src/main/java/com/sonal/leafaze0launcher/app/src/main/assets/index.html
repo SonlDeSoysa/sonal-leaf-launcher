@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sonal's Nissan Leaf AZE0 Launcher</title>
+    <style>
+        /* Zero-Lag Pro Car Launcher CSS (1GB/2GB RAM Safe) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #05080e;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .launcher-shell {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: radial-gradient(circle at 22% 45%, #0e1c30 0%, #05080e 75%);
+        }
+
+        /* 1. TOP STATUS BAR */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0b111c;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 6px 14px;
+            min-height: 44px;
+        }
+
+        .clock-group {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .clock-time {
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .clock-date {
+            font-size: 12px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .badges-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid #1e293b;
+            background-color: #111827;
+        }
+
+        .badge-eco {
+            color: #10b981;
+            border-color: #065f46;
+            background-color: #06241b;
+            cursor: pointer;
+        }
+
+        .btn-voice {
+            background-color: #0c2d48;
+            color: #38bdf8;
+            border: 1px solid #0284c7;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-apk {
+            background-color: #38bdf8;
+            color: #05080e;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* 2. MAIN WORKSPACE */
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            gap: 12px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL: REAL LEAF PHOTO + GPS SPEED + BATTERY */
+        .left-panel {
+            width: 45%;
+            background: linear-gradient(180deg, #0f1726 0%, #090e17 100%);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .car-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .btn-photo-pick {
+            background-color: #152033;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Transparent Car Photo Container */
+        .car-photo-stage {
+            width: 100%;
+            height: 118px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #leafCarCanvas {
+            width: 100%;
+            height: 116px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .telemetry-row {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            align-items: center;
+            background-color: #070b12;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 6px 10px;
+        }
+
+        .metric-label {
+            font-size: 9px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .soc-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: #10b981;
+            line-height: 1;
+        }
+
+        .gps-speed-box {
+            border-left: 1px solid #1e293b;
+            border-right: 1px solid #1e293b;
+            text-align: center;
+            padding: 0 6px;
+            cursor: pointer;
+        }
+
+        .gps-speed-val {
+            font-size: 38px;
+            font-weight: 900;
+            color: #38bdf8;
+            line-height: 1;
+        }
+
+        .speed-limit-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            color: #05080e;
+            border: 3px solid #ef4444;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .overspeed-active {
+            background-color: #450a0a !important;
+            border-color: #ef4444 !important;
+        }
+
+        .range-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .unit-text {
+            font-size: 11px;
+            color: #38bdf8;
+            font-weight: 800;
+        }
+
+        /* 12-Bar Leaf Capacity Gauge */
+        .leaf-bars {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 4px;
+            height: 10px;
+        }
+
+        .l-bar {
+            background-color: #1e293b;
+            border-radius: 2px;
+        }
+
+        .l-bar.on-green { background-color: #10b981; }
+        .l-bar.on-cyan { background-color: #38bdf8; }
+        .l-bar.on-amber { background-color: #f59e0b; }
+
+        /* Range Slider & Presets */
+        input[type="range"] {
+            width: 100%;
+            height: 18px;
+            background: #1e293b;
+            border-radius: 6px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 18px;
+            background: #38bdf8;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .btn-preset {
+            background-color: #152033;
+            border: 1px solid #293548;
+            color: #e2e8f0;
+            padding: 5px 4px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-preset:active {
+            background-color: #38bdf8;
+            color: #05080e;
+        }
+
+        .bms-footer {
+            background-color: #060a11;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .bms-footer strong {
+            color: #38bdf8;
+        }
+
+        /* RIGHT PANEL (55%): 4 LARGE DRIVING TILES */
+        .right-panel {
+            width: 55%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .app-tile {
+            background: linear-gradient(145deg, #131d2e 0%, #0b111c 100%);
+            border: 1px solid #243247;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+        }
+
+        .app-tile:active {
+            border-color: #38bdf8;
+            background: #18263d;
+        }
+
+        .tile-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background-color: #070b12;
+            color: #38bdf8;
+            border: 1px solid #1e293b;
+        }
+
+        .app-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0a101a;
+            border: 1px solid #2c3e57;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .app-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        /* 3. BOTTOM CHARGER & ACTION BAR */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0b111c;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 6px 14px;
+            min-height: 42px;
+            gap: 10px;
+        }
+
+        .charger-status {
+            font-size: 12px;
+            font-weight: 800;
+            color: #10b981;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bottom-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-drawer {
+            background-color: #152033;
+            border: 1px solid #293548;
+            color: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* TOAST BANNER */
+        .toast-banner {
+            position: fixed;
+            bottom: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #082032;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            z-index: 90;
+            display: none;
+        }
+
+        .toast-banner.show {
+            display: block;
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(3, 6, 12, 0.94);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: #0f172a;
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 12px 16px;
+            background-color: #080d17;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 14px;
+            font-weight: 900;
+            color: #38bdf8;
+        }
+
+        .btn-close {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .btn-copy {
+            background-color: #38bdf8;
+            color: #05080e;
+            border: none;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        pre {
+            background-color: #06090f;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.45;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .mini-app-btn {
+            background-color: #152033;
+            border: 1px solid #293548;
+            color: #f8fafc;
+            padding: 14px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="launcher-shell">
+        <!-- 1. TOP STATUS BAR -->
+        <header class="top-bar">
+            <div class="clock-group">
+                <span id="clockTime" class="clock-time">19:19</span>
+                <span id="clockDate" class="clock-date">Tue, Dec 15 • Wadduwa</span>
+            </div>
+
+            <div class="badges-group">
+                <button class="btn-voice" onclick="speakWelcome(true)">🔊 Welcome Voice</button>
+                <span class="badge badge-eco" id="wifiObdBadge" onclick="toggleWifiObd()">Wi-Fi OBD2 • READY</span>
+                <button class="btn-apk" onclick="openModal('apkModal')">APK Code</button>
+            </div>
+        </header>
+
+        <!-- 2. MAIN WORKSPACE -->
+        <main class="main-workspace">
+            <!-- LEFT PANEL: BLACK LEAF AZE0 PHOTO + GPS SPEED + BATTERY -->
+            <section class="left-panel">
+                <div class="car-header-bar">
+                    <span style="color:#f8fafc;">SONAL'S NISSAN LEAF</span>
+                    <button class="btn-photo-pick" onclick="document.getElementById('carPhotoInput').click()">📷 Car Photo</button>
+                    <input type="file" id="carPhotoInput" accept="image/*" style="display:none;" onchange="handleManualCarPhoto(event)">
+                    <span id="gpsStatusLabel" style="color:#38bdf8;">GPS • 0 KM/H</span>
+                </div>
+
+                <!-- Background-Removed Real Photo Canvas -->
+                <div class="car-photo-stage">
+                    <canvas id="leafCarCanvas"></canvas>
+                </div>
+
+                <!-- Live GPS Speedometer + SOC & Range Readout -->
+                <div class="telemetry-row" id="telemetryRow">
+                    <div>
+                        <span class="metric-label">Manual / OBD SOC</span>
+                        <span id="socDisplay" class="soc-value">80</span><span class="unit-text">%</span>
+                    </div>
+
+                    <div class="gps-speed-box" onclick="toggleSpeedSim()" title="Tap to test GPS Speed & Overspeed Alarm">
+                        <span class="metric-label" id="gpsModeLabel">GPS Speed</span>
+                        <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <span id="gpsSpeedDisplay" class="gps-speed-val">0</span>
+                            <span id="roadLimitBadge" class="speed-limit-pill" onclick="event.stopPropagation(); cycleSpeedLimit();" title="Tap to change Road Speed Limit">60</span>
+                        </div>
+                        <span class="unit-text" style="display:block; font-size:10px;">km/h • Map Limit</span>
+                    </div>
+
+                    <div style="text-align: right;">
+                        <span class="metric-label">Est. Range (<span id="effDisplay">7.8</span>)</span>
+                        <span id="rangeDisplay" class="range-value">180</span><span class="unit-text">km</span>
+                    </div>
+                </div>
+
+                <!-- 12-Segment Leaf Capacity Bar -->
+                <div class="leaf-bars" id="leafBars"></div>
+
+                <!-- Slider & Quick SOC Presets -->
+                <input type="range" id="socSlider" min="5" max="100" value="80" oninput="updateRange(this.value)">
+                <div class="preset-row">
+                    <button class="btn-preset" onclick="updateRange(30)">30% Low</button>
+                    <button class="btn-preset" onclick="updateRange(80)">80% Daily</button>
+                    <button class="btn-preset" onclick="updateRange(100)">100% Trip</button>
+                </div>
+
+                <!-- Wi-Fi OBD2 & Battery Info Footer (No CANBUS Required) -->
+                <div class="bms-footer">
+                    <span>Pack: <strong>32kWh S-Volt</strong></span>
+                    <span>OBD: <strong>192.168.0.10</strong></span>
+                    <span>Usable: <strong id="kwhDisplay">23.1 kWh</strong></span>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL (55%): 4 CORE DRIVING TILES -->
+            <section class="right-panel">
+                <!-- Tile 1: LeafSpy Pro -->
+                <div class="app-tile" onclick="launchAndroidApp('com.Turbo3.Leaf_Spy_Pro', 'LeafSpy Pro (Wi-Fi OBD2)')">
+                    <span class="tile-badge">WI-FI OBD2</span>
+                    <div class="app-icon-box">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                            <rect x="2" y="7" width="18" height="11" rx="2"/><path d="M22 11v3M7 11v3M11 11v3M15 11v3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="app-title">LeafSpy Pro</div>
+                        <div class="app-sub">Wi-Fi ELM327 (32kWh S-Volt)</div>
+                    </div>
+                </div>
+
+                <!-- Tile 2: FM Radio -->
+                <div class="app-tile" onclick="openFmRadio()">
+                    <span class="tile-badge" id="radioBadge">TUNER</span>
+                    <div class="app-icon-box">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.2">
+                            <rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8L17 3"/><circle cx="8" cy="14" r="2"/><path d="M13 12h5M13 16h5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="app-title" id="radioTileTitle">FM Radio</div>
+                        <div class="app-sub" id="radioTileSub">Head Unit FM / Dilmith FM</div>
+                    </div>
+                </div>
+
+                <!-- Tile 3: Google Maps -->
+                <div class="app-tile" onclick="launchAndroidApp('com.google.android.apps.maps', 'Google Maps Navigation')">
+                    <span class="tile-badge">GPS NAV</span>
+                    <div class="app-icon-box">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2">
+                            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="app-title">Maps</div>
+                        <div class="app-sub">Google Maps Navigation</div>
+                    </div>
+                </div>
+
+                <!-- Tile 4: Bluetooth -->
+                <div class="app-tile" onclick="launchAndroidApp('com.android.bluetooth', 'Bluetooth Handsfree & Audio')">
+                    <span class="tile-badge">BT AUDIO</span>
+                    <div class="app-icon-box">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.3">
+                            <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="app-title">Bluetooth</div>
+                        <div class="app-sub">Handsfree Calls & Music</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 3. BOTTOM CHARGER & SYSTEM BAR -->
+        <footer class="bottom-bar">
+            <div class="charger-status" id="bottomChargerInfo" onclick="launchAndroidApp('lk.chargenet.app', 'ChargeNET Panadura CHAdeMO')">
+                ● ChargeNET / Panadura CHAdeMO (4.2 km) • Tap to Route
+            </div>
+            <div class="bottom-actions">
+                <button class="btn-drawer" onclick="cycleCharger()">Next Charger</button>
+                <button class="btn-drawer" onclick="launchAndroidApp('com.android.settings', 'Player Settings')">Settings</button>
+                <button class="btn-drawer" onclick="openModal('appsModal')">All Apps</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- TOAST BANNER -->
+    <div id="toastBanner" class="toast-banner"></div>
+
+    <!-- MODAL 1: ALL APPS DRAWER -->
+    <div id="appsModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>All Installed Head Unit Apps</h3>
+                <button class="btn-close" onclick="closeModal('appsModal')">Close</button>
+            </div>
+            <div class="modal-body">
+                <div class="apps-grid">
+                    <button class="mini-app-btn" onclick="launchAndroidApp('com.Turbo3.Leaf_Spy_Pro', 'LeafSpy Pro')">LeafSpy Pro</button>
+                    <button class="mini-app-btn" onclick="launchAndroidApp('com.google.android.apps.maps', 'Google Maps')">Google Maps</button>
+                    <button class="mini-app-btn" onclick="openFmRadio(); closeModal('appsModal');">FM Radio</button>
+                    <button class="mini-app-btn" onclick="launchAndroidApp('com.android.bluetooth', 'Bluetooth')">Bluetooth</button>
+                    <button class="mini-app-btn" onclick="launchAndroidApp('android.settings.WIFI_SETTINGS', 'Wi-Fi OBD2 Settings')">Wi-Fi OBD2</button>
+                    <button class="mini-app-btn" onclick="launchAndroidApp('com.android.settings', 'Android Settings')">Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ANDROID STUDIO LITE APK CODE -->
+    <div id="apkModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Android Studio Lite APK (GPS Speed + Startup Voice)</h3>
+                <button class="btn-close" onclick="closeModal('apkModal')">Close</button>
+            </div>
+            <div class="modal-body">
+                <p style="color:#94a3b8;">
+                    Lenovo Android Player එකට <strong>assets/leaf_car.png</strong> ලෙස ඔබේ පසුබිම ඉවත් කළ Nissan Leaf ඡායාරූපය සහ <strong>assets/index.html</strong> ඇතුළත් කර පහත කේතයෙන් Build කරන්න:
+                </p>
+
+                <div>
+                    <strong style="color:#38bdf8;">1. AndroidManifest.xml</strong>
+                    <button class="btn-copy" onclick="copyPre('manifestCode')">Copy</button>
+                </div>
+<pre id="manifestCode">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.sonal.leafaze0launcher"&gt;
+
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;
+    &lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;
+    &lt;uses-permission android:name="android.permission.BLUETOOTH" /&gt;
+    &lt;uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /&gt;
+
+    &lt;application
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:largeHeap="false"
+        android:label="Sonal Leaf Launcher"
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"&gt;
+
+        &lt;activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.HOME" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre>
+
+                <div>
+                    <strong style="color:#38bdf8;">2. MainActivity.kt (GPS Speed + Native TTS Voice)</strong>
+                    <button class="btn-copy" onclick="copyPre('kotlinCode')">Copy</button>
+                </div>
+<pre id="kotlinCode">package com.sonal.leafaze0launcher
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebSettings
+import android.webkit.WebView
+import java.util.Locale
+import kotlin.math.roundToInt
+
+class MainActivity : Activity(), TextToSpeech.OnInitListener, LocationListener {
+    private lateinit var webView: WebView
+    private var tts: TextToSpeech? = null
+    private var locationManager: LocationManager? = null
+    private var hasSpokenBoot = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+
+        tts = TextToSpeech(this, this)
+        startGpsSpeedTracker()
+
+        webView = WebView(this).apply {
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = true
+                mediaPlaybackRequiresUserGesture = false
+                cacheMode = WebSettings.LOAD_NO_CACHE
+            }
+            addJavascriptInterface(LowRamCarBridge(this@MainActivity), "AndroidCar")
+            loadUrl("file:///android_asset/index.html")
+        }
+        setContentView(webView)
+    }
+
+    private fun startGpsSpeedTracker() {
+        locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1f, this)
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 101)
+        }
+    }
+
+    override fun onLocationChanged(location: Location) {
+        val kmh = if (location.hasSpeed()) (location.speed * 3.6f).roundToInt() else 0
+        runOnUiThread {
+            webView.evaluateJavascript("updateGpsSpeed($kmh);", null)
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS && !hasSpokenBoot) {
+            hasSpokenBoot = true
+            try {
+                val toneGen = android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 95)
+                toneGen.startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 350)
+            } catch (e: Exception) {}
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                tts?.language = Locale.US
+                tts?.setSpeechRate(0.95f)
+                tts?.speak("Welcome to Sonal's Nissan Leaf. Please fasten your seatbelt.", TextToSpeech.QUEUE_FLUSH, null, "BOOT_WELCOME")
+            }, 650)
+        }
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onBackPressed() { }
+
+    inner class LowRamCarBridge(private val ctx: Context) {
+        @JavascriptInterface
+        fun speak(text: String) {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "MANUAL_WELCOME")
+        }
+
+        @JavascriptInterface
+        fun openApp(packageName: String) {
+            val intent = ctx.packageManager.getLaunchIntentForPackage(packageName)
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(intent)
+                return
+            }
+            when {
+                packageName.contains("WIFI_SETTINGS") -> {
+                    ctx.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                packageName.contains("bluetooth") -> {
+                    ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                else -> {
+                    ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+        }
+    }
+}</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var wifiObdConnected = false;
+        var radioPlaying = false;
+        var chargerIdx = 0;
+        var toastTimer = null;
+        var welcomeSpoken = false;
+        var speedSimTimer = null;
+        var currentRoadLimit = 60;
+        var lastLimitFetchTime = 0;
+        var lastAlarmTime = 0;
+
+        var chargers = [
+            "● ChargeNET / Panadura CHAdeMO (4.2 km) • Tap to Route",
+            "● eMotion Fast DC / Kalutara North (8.5 km) • Tap to Route",
+            "● Galle Rd Type-2 AC / Wadduwa Town (1.4 km) • Tap to Route"
+        ];
+
+        /* 1. REAL CAR PHOTO LOADER + AUTOMATIC WHITE BACKGROUND REMOVER */
+        function processImageCutout(img) {
+            var canvas = document.getElementById('leafCarCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+
+            canvas.width = img.naturalWidth || 640;
+            canvas.height = img.naturalHeight || 280;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            try {
+                var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                var data = imgData.data;
+                var w = canvas.width;
+                var h = canvas.height;
+                var visited = new Uint8Array(w * h);
+                var stack = [];
+
+                function pushIfWhite(x, y) {
+                    if (x < 0 || x >= w || y < 0 || y >= h) return;
+                    var idx = y * w + x;
+                    if (visited[idx]) return;
+                    var p = idx * 4;
+                    var r = data[p], g = data[p + 1], b = data[p + 2];
+                    if (r > 220 && g > 220 && b > 220) {
+                        visited[idx] = 1;
+                        stack.push(idx);
+                    }
+                }
+
+                for (var x = 0; x < w; x++) {
+                    pushIfWhite(x, 0);
+                    pushIfWhite(x, h - 1);
+                }
+                for (var y = 0; y < h; y++) {
+                    pushIfWhite(0, y);
+                    pushIfWhite(w - 1, y);
+                }
+
+                while (stack.length > 0) {
+                    var curr = stack.pop();
+                    var cx = curr % w;
+                    var cy = (curr - cx) / w;
+                    var p = curr * 4;
+                    data[p + 3] = 0;
+
+                    pushIfWhite(cx + 1, cy);
+                    pushIfWhite(cx - 1, cy);
+                    pushIfWhite(cx, cy + 1);
+                    pushIfWhite(cx, cy - 1);
+                }
+                ctx.putImageData(imgData, 0, 0);
+            } catch (e) {}
+        }
+
+        function handleManualCarPhoto(event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var dataUrl = e.target.result;
+                try {
+                    localStorage.setItem('sonal_leaf_photo_v1', dataUrl);
+                } catch (err) {}
+                var img = new Image();
+                img.onload = function() {
+                    processImageCutout(img);
+                    showToast('Nissan Leaf Photo Updated!');
+                };
+                img.src = dataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadAndCutoutLeafPhoto() {
+            var canvas = document.getElementById('leafCarCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+
+            // 1. Check if user already picked & saved their photo
+            try {
+                var savedPhoto = localStorage.getItem('sonal_leaf_photo_v1');
+                if (savedPhoto) {
+                    var savedImg = new Image();
+                    savedImg.onload = function() { processImageCutout(savedImg); };
+                    savedImg.src = savedPhoto;
+                    return;
+                }
+            } catch (e) {}
+
+            // 2. Try loading uploaded image_57b305.jpg, image_57ab40.jpg, or APK asset leaf_car.png
+            var img = new Image();
+            var sources = ["image_57b305.jpg", "image_57ab40.jpg", "leaf_car.png"];
+            var srcIndex = 0;
+
+            img.onload = function() {
+                processImageCutout(img);
+            };
+
+            img.onerror = function() {
+                srcIndex++;
+                if (srcIndex < sources.length) {
+                    img.src = sources[srcIndex];
+                } else {
+                    drawCleanFallbackLeaf(canvas, ctx);
+                }
+            };
+
+            img.src = sources[0];
+        }
+
+        function drawCleanFallbackLeaf(canvas, ctx) {
+            canvas.width = 460;
+            canvas.height = 135;
+            ctx.clearRect(0, 0, 460, 135);
+            // Shadow
+            ctx.fillStyle = "rgba(0,0,0,0.65)";
+            ctx.beginPath();
+            ctx.ellipse(230, 123, 190, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Body
+            var grad = ctx.createLinearGradient(30, 30, 420, 105);
+            grad.addColorStop(0, "#1e293b");
+            grad.addColorStop(0.5, "#0f172a");
+            grad.addColorStop(1, "#020617");
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(22, 96);
+            ctx.quadraticCurveTo(20, 76, 34, 69);
+            ctx.lineTo(88, 62);
+            ctx.lineTo(158, 34);
+            ctx.quadraticCurveTo(250, 26, 346, 34);
+            ctx.lineTo(388, 38);
+            ctx.lineTo(418, 58);
+            ctx.quadraticCurveTo(437, 74, 434, 96);
+            ctx.lineTo(430, 105);
+            ctx.lineTo(32, 105);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Windows
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.moveTo(160, 60);
+            ctx.lineTo(164, 43);
+            ctx.lineTo(254, 34);
+            ctx.lineTo(252, 60);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(260, 60);
+            ctx.lineTo(262, 34);
+            ctx.lineTo(346, 39);
+            ctx.lineTo(340, 60);
+            ctx.closePath();
+            ctx.fill();
+            // Headlight & Taillight blue accent
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.moveTo(35, 69);
+            ctx.lineTo(92, 59);
+            ctx.lineTo(44, 72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(386, 40, 6, 22);
+            // Wheels
+            [115, 375].forEach(function(wx) {
+                ctx.fillStyle = "#06080d";
+                ctx.beginPath();
+                ctx.arc(wx, 105, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#cbd5e1";
+                ctx.beginPath();
+                ctx.arc(wx, 105, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#1e293b";
+                ctx.beginPath();
+                ctx.arc(wx, 105, 6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function showToast(msg) {
+            var banner = document.getElementById('toastBanner');
+            if (!banner) return;
+            banner.textContent = msg;
+            banner.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                banner.classList.remove('show');
+            }, 3000);
+        }
+
+        function playStartupChime() {
+            try {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                var ctx = new AudioCtx();
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+                // Nissan Seatbelt & EV Power-On Double-Chime Alarm
+                var notes = [784, 1046.5, 784, 1046.5];
+                notes.forEach(function(freq, i) {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    var startTime = ctx.currentTime + (i * 0.22);
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.28, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.19);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.20);
+                });
+            } catch (e) {}
+        }
+
+        function playOverspeedAlarm() {
+            var now = Date.now();
+            if (now - lastAlarmTime < 2200) return;
+            lastAlarmTime = now;
+            try {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                var ctx = new AudioCtx();
+                [880, 1100, 880].forEach(function(freq, idx) {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + (idx * 0.12));
+                    gain.gain.setValueAtTime(0.14, ctx.currentTime + (idx * 0.12));
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx * 0.12) + 0.11);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + (idx * 0.12));
+                    osc.stop(ctx.currentTime + (idx * 0.12) + 0.12);
+                });
+            } catch (e) {}
+        }
+
+        function speakWelcome(isManual) {
+            var phrase = "Welcome to Sonal's Nissan Leaf. Please fasten your seatbelt.";
+            showToast("🔔 " + phrase);
+            playStartupChime();
+
+            setTimeout(function() {
+                if (window.AndroidCar && typeof window.AndroidCar.speak === 'function') {
+                    window.AndroidCar.speak(phrase);
+                    welcomeSpoken = true;
+                    return;
+                }
+
+                if ('speechSynthesis' in window) {
+                    try {
+                        window.speechSynthesis.cancel();
+                        var msg = new SpeechSynthesisUtterance(phrase);
+                        msg.lang = 'en-US';
+                        msg.rate = 0.95;
+                        msg.pitch = 1.0;
+                        msg.onstart = function() { welcomeSpoken = true; };
+                        window.speechSynthesis.speak(msg);
+                    } catch (e) {}
+                }
+            }, 950);
+        }
+
+        function openFmRadio() {
+            radioPlaying = !radioPlaying;
+            var badge = document.getElementById('radioBadge');
+            var sub = document.getElementById('radioTileSub');
+            if (radioPlaying) {
+                if (badge) { badge.textContent = 'FM ACTIVE'; badge.style.color = '#10b981'; }
+                if (sub) sub.textContent = 'Head Unit FM Tuner Active';
+                launchAndroidApp('com.android.fmradio', 'FM Radio Tuner');
+            } else {
+                if (badge) { badge.textContent = 'TUNER'; badge.style.color = '#38bdf8'; }
+                if (sub) sub.textContent = 'Head Unit FM / Dilmith FM';
+                showToast('FM Radio Standby');
+            }
+        }
+
+        /* LIVE GPS SPEEDOMETER + MAP SPEED LIMIT RECOGNITION */
+        function cycleSpeedLimit() {
+            var limits = [40, 50, 60, 70, 100];
+            var nextIdx = (limits.indexOf(currentRoadLimit) + 1) % limits.length;
+            currentRoadLimit = limits[nextIdx];
+            var badge = document.getElementById('roadLimitBadge');
+            if (badge) badge.textContent = currentRoadLimit;
+            showToast('Road Speed Limit Set: ' + currentRoadLimit + ' km/h');
+        }
+
+        function fetchMapRoadSpeedLimit(lat, lon) {
+            var now = Date.now();
+            if (now - lastLimitFetchTime < 25000) return;
+            lastLimitFetchTime = now;
+
+            var query = '[out:json][timeout:5];way(around:45,' + lat + ',' + lon + ')["maxspeed"];out tags 1;';
+            fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query))
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data && data.elements && data.elements.length > 0 && data.elements[0].tags.maxspeed) {
+                        var parsed = parseInt(data.elements[0].tags.maxspeed, 10);
+                        if (!isNaN(parsed) && parsed > 10) {
+                            currentRoadLimit = parsed;
+                            var badge = document.getElementById('roadLimitBadge');
+                            if (badge) badge.textContent = currentRoadLimit;
+                            showToast('Map Road Limit Detected: ' + currentRoadLimit + ' km/h');
+                        }
+                    }
+                })
+                .catch(function() {});
+        }
+
+        function updateGpsSpeed(kmh) {
+            var speed = Math.max(0, Math.round(kmh || 0));
+            var speedEl = document.getElementById('gpsSpeedDisplay');
+            var statusEl = document.getElementById('gpsStatusLabel');
+            var rowEl = document.getElementById('telemetryRow');
+            var isOver = speed > currentRoadLimit;
+
+            if (speedEl) {
+                speedEl.textContent = speed;
+                speedEl.style.color = isOver ? '#ef4444' : (speed > 0 ? '#10b981' : '#38bdf8');
+            }
+            if (rowEl) {
+                if (isOver) rowEl.classList.add('overspeed-active');
+                else rowEl.classList.remove('overspeed-active');
+            }
+            if (statusEl) {
+                if (isOver) {
+                    statusEl.textContent = '⚠ OVERSPEED (' + speed + '/' + currentRoadLimit + ')';
+                    statusEl.style.color = '#ef4444';
+                    playOverspeedAlarm();
+                    showToast('⚠ Slow Down! Speed Limit is ' + currentRoadLimit + ' km/h');
+                } else {
+                    statusEl.textContent = speed > 0 ? ('GPS • ' + speed + ' KM/H') : 'GPS • 0 KM/H';
+                    statusEl.style.color = '#38bdf8';
+                }
+            }
+        }
+
+        function initGpsTracker() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.watchPosition(
+                    function(pos) {
+                        if (pos.coords && pos.coords.latitude && pos.coords.longitude) {
+                            fetchMapRoadSpeedLimit(pos.coords.latitude, pos.coords.longitude);
+                        }
+                        if (speedSimTimer) return;
+                        var mps = pos.coords.speed;
+                        var kmh = (mps !== null && !isNaN(mps)) ? (mps * 3.6) : 0;
+                        updateGpsSpeed(kmh);
+                    },
+                    function() {
+                        var statusEl = document.getElementById('gpsStatusLabel');
+                        if (statusEl) statusEl.textContent = 'GPS STANDBY (TAP SPEED)';
+                    },
+                    { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
+                );
+            }
+        }
+
+        function toggleSpeedSim() {
+            var modeEl = document.getElementById('gpsModeLabel');
+            if (speedSimTimer) {
+                clearInterval(speedSimTimer);
+                speedSimTimer = null;
+                if (modeEl) modeEl.textContent = 'GPS Speed';
+                updateGpsSpeed(0);
+                showToast('GPS Demo Stopped');
+            } else {
+                var demoSpeed = 48;
+                if (modeEl) modeEl.textContent = 'GPS Demo';
+                showToast('Testing GPS Speed & Overspeed Alarm...');
+                updateGpsSpeed(demoSpeed);
+                speedSimTimer = setInterval(function() {
+                    demoSpeed += 7;
+                    if (demoSpeed > currentRoadLimit + 18) demoSpeed = 45;
+                    updateGpsSpeed(demoSpeed);
+                }, 1100);
+            }
+        }
+
+        window.addEventListener('load', function() {
+            loadAndCutoutLeafPhoto();
+            setTimeout(function() { speakWelcome(false); }, 400);
+        });
+
+        document.addEventListener('touchstart', function firstTouchSpeak() {
+            if (!welcomeSpoken) {
+                speakWelcome(false);
+                welcomeSpoken = true;
+            }
+            document.removeEventListener('touchstart', firstTouchSpeak);
+        }, { passive: true });
+
+        document.addEventListener('click', function firstClickSpeak() {
+            if (!welcomeSpoken) {
+                speakWelcome(false);
+                welcomeSpoken = true;
+            }
+            document.removeEventListener('click', firstClickSpeak);
+        });
+
+        function updateClock() {
+            var now = new Date();
+            var h = String(now.getHours()).padStart(2, '0');
+            var m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clockTime').textContent = h + ':' + m;
+            var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            document.getElementById('clockDate').textContent =
+                days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ' • Wadduwa';
+        }
+
+        function renderLeafBars(soc) {
+            var container = document.getElementById('leafBars');
+            if (!container) return;
+            var activeBars = Math.round((soc / 100) * 12);
+            var html = '';
+            for (var i = 1; i <= 12; i++) {
+                var cls = 'l-bar';
+                if (i <= activeBars) {
+                    if (soc <= 30) cls += ' on-amber';
+                    else if (i <= 9) cls += ' on-cyan';
+                    else cls += ' on-green';
+                }
+                html += '<div class="' + cls + '"></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function updateRange(socVal) {
+            var soc = parseInt(socVal, 10);
+            document.getElementById('socSlider').value = soc;
+            document.getElementById('socDisplay').textContent = soc;
+
+            var usableKwh = (soc / 100) * 28.85;
+            var eff = 7.8;
+            var estRange = Math.round(usableKwh * eff);
+
+            document.getElementById('effDisplay').textContent = eff.toFixed(1);
+            document.getElementById('rangeDisplay').textContent = estRange;
+            document.getElementById('kwhDisplay').textContent = usableKwh.toFixed(1) + ' kWh';
+            document.getElementById('socDisplay').style.color = soc <= 30 ? '#f59e0b' : '#10b981';
+            renderLeafBars(soc);
+        }
+
+        function toggleWifiObd() {
+            wifiObdConnected = !wifiObdConnected;
+            var badge = document.getElementById('wifiObdBadge');
+            if (wifiObdConnected) {
+                badge.textContent = 'Wi-Fi OBD2 • 192.168.0.10';
+                badge.style.color = '#10b981';
+                showToast('Opening Wi-Fi Settings for OBD2 Dongle...');
+                launchAndroidApp('android.settings.WIFI_SETTINGS', 'Wi-Fi OBD2 Settings');
+            } else {
+                badge.textContent = 'Wi-Fi OBD2 • READY';
+                badge.style.color = '#38bdf8';
+            }
+        }
+
+        function cycleCharger() {
+            chargerIdx = (chargerIdx + 1) % chargers.length;
+            document.getElementById('bottomChargerInfo').textContent = chargers[chargerIdx];
+        }
+
+        function launchAndroidApp(pkg, label) {
+            showToast('Opening ' + label + '...');
+            if (window.AndroidCar && typeof window.AndroidCar.openApp === 'function') {
+                window.AndroidCar.openApp(pkg);
+            }
+        }
+
+        function openModal(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('open');
+        }
+
+        function closeModal(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        function copyPre(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var ta = document.createElement('textarea');
+            ta.value = el.textContent;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Code copied to clipboard!');
+        }
+
+        // Initialize
+        updateClock();
+        updateRange(80);
+        initGpsTracker();
+        setInterval(updateClock, 15000);
+    </script>
+</body>
+</html>
